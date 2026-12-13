@@ -4,11 +4,10 @@ const css = `
 :root{--bg:#060918;--p:#0d122b;--c:#131a3a;--t:#fff;--b:rgba(139,92,246,.35)}
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}body{background:var(--bg);color:var(--t)}
 .lw{display:flex;justify-content:center;align-items:center;min-height:100vh;background:radial-gradient(circle,#312e81,#060918);padding:1rem}
-.lc{background:var(--p);padding:2rem;border-radius:16px;border:1px solid #8b5cf6;width:100%;max-width:370px;box-shadow:0 0 30px rgba(139,92,246,.3)}
+.lc{background:var(--p);padding:2rem;border-radius:16px;border:1px solid #8b5cf6;width:100%;max-width:360px}
 .sh{display:flex;min-height:100vh}.sd{width:230px;background:linear-gradient(180deg,#0b1026,#1a1446);border-right:1px solid var(--b);padding:1rem .8rem;display:flex;flex-direction:column;justify-content:space-between}
 .nv{display:block;width:100%;padding:.52rem .8rem;background:0 0;border:none;color:#cbd5e1;border-radius:8px;cursor:pointer;text-align:left;margin-bottom:.2rem;font-size:.84rem}
 .nv.on{background:linear-gradient(90deg,#06b6d4,#8b5cf6,#ec4899);color:#fff;font-weight:700}
-.hk{background:rgba(139,92,246,.18);border:1px solid var(--b);border-radius:12px;padding:.7rem;text-align:center;margin-top:.5rem;font-size:.72rem}
 .mn{flex:1;padding:1.2rem;background:radial-gradient(circle at top right,#1e1b4b,#060918 65%)}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;background:var(--p);padding:.7rem 1rem;border-radius:10px;border:1px solid var(--b)}
 .bn{background:linear-gradient(120deg,#1d4ed8,#7c3aed,#db2777);border-radius:14px;padding:1.1rem 1.4rem;margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center}
@@ -21,7 +20,7 @@ const css = `
 .bx{background:var(--c);border:1px solid var(--b);border-radius:14px;padding:1rem;margin-bottom:1rem}
 .inp{width:100%;padding:.65rem;background:#080c21;border:1px solid #6366f1;border-radius:8px;color:#fff;margin:.35rem 0 .7rem}
 .btn{padding:.65rem 1.1rem;background:linear-gradient(90deg,#06b6d4,#8b5cf6,#ec4899);border:none;border-radius:8px;color:#fff;font-weight:700;cursor:pointer}
-.obtn{width:100%;padding:.58rem;background:#1e293b;border:1px solid #475569;border-radius:8px;color:#fff;cursor:pointer;margin-top:.5rem;font-size:.82rem}
+.obtn{width:100%;padding:.55rem;background:#1e293b;border:1px solid #475569;border-radius:8px;color:#fff;cursor:pointer;margin-top:.5rem;font-size:.82rem}
 .ring{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center}
 .rin{width:64px;height:64px;border-radius:50%;background:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center}
 .dnt{width:135px;height:135px;border-radius:50%;background:conic-gradient(#ef4444 0 15%,#f97316 15% 40%,#eab308 40% 70%,#10b981 70% 100%);display:flex;align-items:center;justify-content:center;margin:1rem auto}
@@ -58,7 +57,7 @@ export default function App() {
     e.preventDefault();
     setErr('');
     if (mode === 'register') {
-      if (accs.find(a => a.email === em)) return setErr('Email already exists!');
+      if (accs.find(a => a.email === em)) return setErr('Email already registered!');
       setAccs([...accs, { name: nm, email: em, pass: pw }]);
       setUser(nm); setAuth(true); setPg('Dashboard');
     } else {
@@ -97,7 +96,7 @@ export default function App() {
       <div><div style={{ color: '#c084fc', textAlign: 'center', fontSize: '1.2rem', fontWeight: 'bold', marginBottom: '.8rem' }}>VulnGuard</div>
         {menus.map(m => (<button key={m} className={pg === m ? 'nv on' : 'nv'} style={m === 'Logout' ? { color: '#fb7185', fontWeight: '700' } : {}} onClick={() => m === 'Logout' ? (setAuth(false), setEm(''), setPw('')) : setPg(m)}>{m}</button>))}
       </div>
-      <div className="hk"><div style={{ fontSize: '1.5rem' }}>🕵️‍♂️</div>Building a<br /><b style={{ color: '#38bdf8' }}>More Secure Tomorrow</b></div>
+      <div style={{ background: 'rgba(139,92,246,.18)', borderRadius: '10px', padding: '.7rem', textAlign: 'center', fontSize: '.72rem' }}>Building a<br /><b style={{ color: '#38bdf8' }}>More Secure Tomorrow</b></div>
     </aside>
     <main className="mn">
       <div className="top"><b>Welcome back, {user}!</b><span style={{ color: '#34d399', fontSize: '.78rem', fontWeight: '700' }}>● System Online</span></div>
@@ -117,11 +116,8 @@ export default function App() {
             </div>
           </div>
           <div className="bx" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ fontSize: '.8rem', lineHeight: '1.6' }}><b style={{ color: '#34d399' }}>Scan Successful!
-Target: {lu}
-Date: 13 Dec 2026
-Duration: 2.8 sec
-<div className="ring" style={{ background: conic-gradient(#10b981 ${sc}%, #1e293b 0) }}>{sc}%<span style={{ fontSize: '.58rem' }}>Score
+            <div style={{ fontSize: '.8rem', lineHeight: '1.6' }}><b style={{ color: '#34d399' }}>Scan Successful!</b><br />Target: {lu}<br />Date: 13 Dec 2026<br />Duration: 2.8 sec</div>
+            <div className="ring" style={{ background: conic-gradient(#10b981 ${sc}%, #1e293b 0) }}>{sc}%<span style={{ fontSize: '.58rem' }}>Score
 
 
 
