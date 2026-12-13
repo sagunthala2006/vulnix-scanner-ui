@@ -35,8 +35,10 @@ export default function App() {
   const [auth, setAuth] = useState(false);
   const [mode, setMode] = useState('login');
   const [pg, setPg] = useState('Dashboard');
-  const [accs, setAccs] = useState([{ user: 'admin', pass: 'admin123' }]);
-  const [un, setUn] = useState('');
+  const [accs, setAccs] = useState([{ name: 'Security Admin', email: 'admin@vulnguard.io', pass: 'admin123' }]);
+  const [user, setUser] = useState('');
+  const [nm, setNm] = useState('');
+  const [em, setEm] = useState('');
   const [pw, setPw] = useState('');
   const [err, setErr] = useState('');
   const [u, setU] = useState('uakbank.in');
@@ -56,13 +58,13 @@ export default function App() {
     e.preventDefault();
     setErr('');
     if (mode === 'register') {
-      if (accs.find(a => a.user === un)) return setErr('Username already exists!');
-      setAccs([...accs, { user: un, pass: pw }]);
-      setAuth(true); setPg('Dashboard');
+      if (accs.find(a => a.email === em)) return setErr('Email already exists!');
+      setAccs([...accs, { name: nm, email: em, pass: pw }]);
+      setUser(nm); setAuth(true); setPg('Dashboard');
     } else {
-      const ok = accs.find(a => a.user === un && a.pass === pw);
-      if (!ok) return setErr('Wrong Username or Password! Use admin / admin123');
-      setAuth(true); setPg('Dashboard');
+      const ok = accs.find(a => a.email === em && a.pass === pw);
+      if (!ok) return setErr('Invalid Email or Password! Use admin@vulnguard.io / admin123');
+      setUser(ok.name); setAuth(true); setPg('Dashboard');
     }
   };
 
@@ -77,27 +79,28 @@ export default function App() {
 
   if (!auth) return (<><style>{css}</style><div className="lw"><form className="lc" onSubmit={submitAuth}>
     <div style={{ color: '#c084fc', textAlign: 'center', fontSize: '1.35rem', fontWeight: 'bold', marginBottom: '.3rem' }}>VulnGuard Login</div>
-    <p style={{ color: '#94a3b8', textAlign: 'center', fontSize: '.78rem', marginBottom: '1rem' }}>{mode === 'login' ? 'Enter Username & Password' : 'Register New Analyst'}</p>
+    <p style={{ color: '#94a3b8', textAlign: 'center', fontSize: '.78rem', marginBottom: '1rem' }}>{mode === 'login' ? 'Sign In with Email & Password' : 'Register New Analyst'}</p>
     {err && <div style={{ background: 'rgba(239,68,68,.2)', color: '#fca5a5', padding: '.5rem', borderRadius: '6px', fontSize: '.76rem', marginBottom: '.7rem' }}>{err}</div>}
-    <input className="inp" placeholder="Username (admin)" value={un} onChange={e => setUn(e.target.value)} required />
+    {mode === 'register' && <input className="inp" placeholder="Full Name" value={nm} onChange={e => setNm(e.target.value)} required />}
+    <input className="inp" type="email" placeholder="Email ID (admin@vulnguard.io)" value={em} onChange={e => setEm(e.target.value)} required />
     <input className="inp" type="password" placeholder="Password (admin123)" value={pw} onChange={e => setPw(e.target.value)} required />
-    <button className="btn" style={{ width: '100%' }}>{mode === 'login' ? 'Login Now' : 'Register & Login'}</button>
-    <button type="button" className="obtn" onClick={() => { setUn('Google_User'); setAuth(true); }}>Continue with Google OAuth</button>
-    <button type="button" className="obtn" onClick={() => { setUn('GitHub_User'); setAuth(true); }}>Continue with GitHub OAuth</button>
+    <button className="btn" style={{ width: '100%' }}>{mode === 'login' ? 'Login Now' : 'Register & Enter'}</button>
+    <button type="button" className="obtn" onClick={() => { setUser('Google Analyst'); setAuth(true); }}>Continue with Google OAuth</button>
+    <button type="button" className="obtn" onClick={() => { setUser('GitHub Analyst'); setAuth(true); }}>Continue with GitHub OAuth</button>
     <div style={{ textAlign: 'center', marginTop: '.9rem', fontSize: '.8rem', color: '#38bdf8', cursor: 'pointer' }} onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setErr(''); }}>
-      {mode === 'login' ? 'New User? Create Account (Register)' : 'Have an Account? Back to Login'}
+      {mode === 'login' ? 'New User? Register Here' : 'Already registered? Back to Login'}
     </div>
   </form></div></>);
 
   return (<><style>{css}</style><div className="sh">
     <aside className="sd">
       <div><div style={{ color: '#c084fc', textAlign: 'center', fontSize: '1.2rem', fontWeight: 'bold', marginBottom: '.8rem' }}>VulnGuard</div>
-        {menus.map(m => (<button key={m} className={pg === m ? 'nv on' : 'nv'} style={m === 'Logout' ? { color: '#fb7185', fontWeight: '700' } : {}} onClick={() => m === 'Logout' ? (setAuth(false), setUn(''), setPw('')) : setPg(m)}>{m}</button>))}
+        {menus.map(m => (<button key={m} className={pg === m ? 'nv on' : 'nv'} style={m === 'Logout' ? { color: '#fb7185', fontWeight: '700' } : {}} onClick={() => m === 'Logout' ? (setAuth(false), setEm(''), setPw('')) : setPg(m)}>{m}</button>))}
       </div>
       <div className="hk"><div style={{ fontSize: '1.5rem' }}>🕵️‍♂️</div>Building a<br /><b style={{ color: '#38bdf8' }}>More Secure Tomorrow</b></div>
     </aside>
     <main className="mn">
-      <div className="top"><b>Welcome back, {un}!</b><span style={{ color: '#34d399', fontSize: '.78rem', fontWeight: '700' }}>● System Online</span></div>
+      <div className="top"><b>Welcome back, {user}!</b><span style={{ color: '#34d399', fontSize: '.78rem', fontWeight: '700' }}>● System Online</span></div>
       {pg === 'Dashboard' && <>
         <div className="bn"><div><div style={{ fontSize: '1.25rem', fontWeight: 'bold' }}>Vulnerability Management <span style={{ color: '#67e8f9' }}>Dashboard</span></div><small>Identify and manage threats before impact.</small></div><span style={{ fontSize: '1.8rem' }}>🔐</span></div>
         <div className="g4">
@@ -114,21 +117,25 @@ export default function App() {
             </div>
           </div>
           <div className="bx" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ fontSize: '.8rem', lineHeight: '1.6' }}><b style={{ color: '#34d399' }}>Scan Successful!</b><br />Target: {lu}<br />Date: 13 Dec 2026<br />Duration: 2.8 sec</div>
-            <div className="ring" style={{ background: `conic-gradient(#10b981 ${sc}%, #1e293b 0)` }}><div className="rin"><b>{sc}%</b><span style={{ fontSize: '.58rem' }}>Score</span></div></div>
-          </div>
-        </div>
-        Vulnerability Trends<svg viewBox="0 0 300 90" style={{ width: '100%', height: '95px' }}>
+            <div style={{ fontSize: '.8rem', lineHeight: '1.6' }}><b style={{ color: '#34d399' }}>Scan Successful!
+Target: {lu}
+Date: 13 Dec 2026
+Duration: 2.8 sec
+<div className="ring" style={{ background: conic-gradient(#10b981 ${sc}%, #1e293b 0) }}>{sc}%<span style={{ fontSize: '.58rem' }}>Score
+
+
+
+Vulnerability Trends<svg viewBox="0 0 300 90" style={{ width: '100%', height: '95px' }}>
 Recent Vulnerabilities{vl.slice(0, 4).map(v => {v.n}<span style={{ color: '#c084fc' }}>{v.sv} ({v.st}))}
 
 </>}
-{pg === 'QR Scanner' && QR Scanner<input className="inp" type="file" accept="image/*" onChange={e => setQr(e.target.files?.[0]?.name || 'qr.png')} />{qr && <p style={{ color: '#34d399', marginBottom: '.6rem' }}>Loaded: {qr}}<button className="btn" onClick={() => runScan('qr-bank.in')}>Scan QR URL}
-{pg === 'URL Scanner' && URL Scanner<form onSubmit={e => { e.preventDefault(); runScan(u); }}><input className="inp" value={u} onChange={e => setU(e.target.value)} required />Start Scan}
+{pg === 'QR Scanner' && QR Code Scanner<input className="inp" type="file" accept="image/*" onChange={e => setQr(e.target.files?.[0]?.name || 'qr.png')} />{qr && <p style={{ color: '#34d399', marginBottom: '.6rem' }}>Loaded: {qr}}<button className="btn" onClick={() => runScan('qr-bank.in')}>Scan QR URL}
+{pg === 'URL Scanner' && Deep URL Scanner<form onSubmit={e => { e.preventDefault(); runScan(u); }}><input className="inp" value={u} onChange={e => setU(e.target.value)} required />Start Scan}
 {pg === 'Scan History' && Scan History{hs.map(h => {h.id} — {h.u} ({h.dt}){h.s})}}
 {pg === 'Vulnerabilities' && All Vulnerabilities{vl.map(v => #{v.id} {v.n} ({v.dt}){v.sv} — {v.st})}}
 {pg === 'Analytics' && <div className="bx" style={{ textAlign: 'center' }}>Risk Analytics{124 + vl.length} Issues<p style={{ color: '#94a3b8' }}>Critical 15% • High 25% • Medium 30% • Low 30%}
-{pg === 'Reports' && Audit Reports<p style={{ margin: '.5rem 0 1rem' }}>Analyst: {un} | Target: {lu} | Score: {sc}%<button className="btn" onClick={() => alert('PDF Downloaded')}>Export PDF}
-{pg === 'Settings' && Settings<input className="inp" value={un} onChange={e => setUn(e.target.value)} /><button className="btn" onClick={() => alert('Saved')}>Save}
+{pg === 'Reports' && Audit Reports<p style={{ margin: '.5rem 0 1rem' }}>Analyst: {user} | Target: {lu} | Score: {sc}%<button className="btn" onClick={() => alert('PDF Downloaded')}>Export PDF}
+{pg === 'Settings' && Profile Settings<input className="inp" value={user} onChange={e => setUser(e.target.value)} /><button className="btn" onClick={() => alert('Saved')}>Save}
 
 </>);
 }
