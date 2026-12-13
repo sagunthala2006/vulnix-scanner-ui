@@ -42,7 +42,10 @@ export default function App() {
 
   const go = (e) => {
     e.preventDefault();
-    if (un.trim() && pw.trim()) { setAuth(true); setPg('Dashboard'); }
+    if (un.trim() !== '' && pw.trim() !== '') {
+      setAuth(true);
+      setPg('Dashboard');
+    }
   };
 
   const scan = (t) => {
@@ -56,9 +59,9 @@ export default function App() {
 
   if (!auth) return (<><style>{css}</style><div className="lw"><form className="lc" onSubmit={go}>
     <b style={{ color: '#c084fc', fontSize: '1.35rem', display: 'block', textAlign: 'center', marginBottom: '.8rem' }}>VulnGuard Login</b>
-    <input className="inp" placeholder="Enter Username" value={un} onChange={e => setUn(e.target.value)} required />
-    <input className="inp" type="password" placeholder="Enter Password" value={pw} onChange={e => setPw(e.target.value)} required />
-    <button className="btn" style={{ width: '100%' }}>Login Now</button>
+    <input className="inp" placeholder="Enter Your Name" value={un} onChange={e => setUn(e.target.value)} required />
+    <input className="inp" type="password" placeholder="Enter Any Password" value={pw} onChange={e => setPw(e.target.value)} required />
+    <button className="btn" style={{ width: '100%' }}>Access Dashboard</button>
   </form></div></>);
 
   return (<><style>{css}</style><div className="sh">
