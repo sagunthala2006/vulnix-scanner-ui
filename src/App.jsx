@@ -1,162 +1,105 @@
 import React, { useState } from 'react';
 
-const styles = `
-:root { --bg: #0a0e17; --card: #111827; --accent: #00f2fe; --text: #f3f4f6; --muted: #9ca3af; --border: #1f2937; }
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
-body { background: var(--bg); color: var(--text); }
-.login-wrap { display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 1rem; }
-.login-box { background: var(--card); padding: 2rem; border-radius: 12px; border: 1px solid var(--border); width: 100%; max-width: 380px; }
-.login-box h1 { color: var(--accent); text-align: center; letter-spacing: 2px; margin-bottom: 0.5rem; }
-.login-box p { color: var(--muted); text-align: center; font-size: 0.85rem; margin-bottom: 1.5rem; }
-.field { margin-bottom: 1rem; }
-.field label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.3rem; }
-.field input, .scan-input { width: 100%; padding: 0.75rem; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; color: #fff; }
-.btn { width: 100%; padding: 0.8rem; background: var(--accent); border: none; border-radius: 6px; color: #000; font-weight: bold; cursor: pointer; }
-.btn-outline { padding: 0.5rem 0.9rem; background: transparent; border: 1px solid var(--accent); color: var(--accent); border-radius: 6px; cursor: pointer; }
-.layout { display: flex; min-height: 100vh; }
-.sidebar { width: 220px; background: var(--card); border-right: 1px solid var(--border); padding: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; }
-.sidebar h2 { color: var(--accent); margin-bottom: 1.5rem; letter-spacing: 2px; }
-.nav-btn { background: transparent; border: none; color: var(--muted); padding: 0.75rem; text-align: left; border-radius: 6px; cursor: pointer; }
-.nav-btn.active { background: rgba(0, 242, 254, 0.15); color: var(--accent); }
-.logout { margin-top: auto; background: transparent; border: 1px solid #ef4444; color: #ef4444; padding: 0.6rem; border-radius: 6px; cursor: pointer; }
-.main { flex: 1; padding: 2rem; }
-.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
-.card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem; }
-.tools { display: flex; gap: 1.2rem; margin: 1rem 0; color: var(--muted); font-size: 0.9rem; }
-.bar-bg { height: 8px; background: var(--bg); border-radius: 4px; margin-top: 1rem; overflow: hidden; }
-.bar-fill { height: 100%; background: var(--accent); transition: width 0.3s; }
-table { width: 100%; border-collapse: collapse; margin-top: 1rem; text-align: left; }
-th, td { padding: 0.8rem; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
-th { color: var(--muted); }
-.tag { padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
-.high { background: rgba(239,68,68,0.2); color: #ef4444; }
-.medium { background: rgba(245,158,11,0.2); color: #f59e0b; }
-.low { background: rgba(59,130,246,0.2); color: #3b82f6; }
+const css = `
+:root{--bg:#0b0e1f;--p:#13172e;--c:#191e3a;--t:#f8fafc;--m:#94a3b8;--b:rgba(255,255,255,.08)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}body{background:var(--bg);color:var(--t)}
+.lw{display:flex;justify-content:center;align-items:center;min-height:100vh;padding:1rem}
+.lc{background:var(--p);padding:2rem;border-radius:16px;border:1px solid var(--b);width:100%;max-width:360px}
+.inp{width:100%;padding:.7rem;background:#0f1326;border:1px solid var(--b);border-radius:8px;color:#fff;margin:.4rem 0 1rem}
+.btn{padding:.7rem 1.2rem;background:linear-gradient(90deg,#6366f1,#8b5cf6);border:none;border-radius:8px;color:#fff;font-weight:600;cursor:pointer}
+.sh{display:flex;min-height:100vh}.sd{width:220px;background:var(--p);border-right:1px solid var(--b);padding:1.2rem .8rem;display:flex;flex-direction:column}
+.nv{padding:.65rem .8rem;background:0 0;border:none;color:var(--m);border-radius:8px;cursor:pointer;text-align:left;margin-bottom:.2rem}
+.nv.on{background:linear-gradient(90deg,#6366f1,#8b5cf6);color:#fff;font-weight:600}
+.mn{flex:1;padding:1.5rem}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem}
+.bn{background:linear-gradient(90deg,#1e1b4b,#312e81);border-radius:14px;padding:1.3rem;margin-bottom:1.2rem;display:flex;justify-content:space-between;align-items:center}
+.g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.9rem;margin-bottom:1.2rem}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;margin-bottom:1.2rem}
+.bx{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:1.1rem;margin-bottom:1rem}
+.ring{width:85px;height:85px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.rin{width:66px;height:66px;border-radius:50%;background:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dnt{width:140px;height:140px;border-radius:50%;background:conic-gradient(#ef4444 0 15%,#f97316 15% 40%,#eab308 40% 70%,#10b981 70% 100%);display:flex;align-items:center;justify-content:center;margin:1rem auto}
+.din{width:90px;height:90px;border-radius:50%;background:var(--c);display:flex;align-items:center;justify-content:center;font-weight:bold}
+table{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:.6rem}th,td{padding:.6rem .4rem;border-bottom:1px solid var(--b);text-align:left}
+.tg{padding:.2rem .5rem;border-radius:5px;font-size:.7rem;font-weight:600}
+.Critical,.Open{background:rgba(239,68,68,.2);color:#f87171}.High{background:rgba(249,115,22,.2);color:#fb923c}
+.Medium{background:rgba(234,179,8,.2);color:#facc15}.Low{background:rgba(59,130,246,.2);color:#60a5fa}.Resolved{background:rgba(16,185,129,.2);color:#34d399}
+@media(max-width:768px){.sh{flex-direction:column}.sd{width:100%}}
 `;
 
 export default function App() {
-  const [auth, setAuth] = useState(false);
-  const [tab, setTab] = useState('scan');
-  const [email, setEmail] = useState('');
-  const [pass, setPass] = useState('');
-  const [url, setUrl] = useState('');
-  const [tools, setTools] = useState({ zap: true, nmap: true, nikto: false });
-  const [scanning, setScanning] = useState(false);
-  const [prog, setProg] = useState(0);
-  const [res, setRes] = useState(null);
-  const [logs, setLogs] = useState([
-    { id: 'SCN-101', url: 'https://vulnweb.com', date: '2026-12-12', h: 2, m: 3, l: 1 },
-    { id: 'SCN-102', url: 'https://example-bank.org', date: '2026-12-13', h: 0, m: 1, l: 4 }
+  const [ok, setOk] = useState(false);
+  const [tb, setTb] = useState('Dashboard');
+  const [em, setEm] = useState('');
+  const [pw, setPw] = useState('');
+  const [u, setU] = useState('');
+  const [sc, setSc] = useState(92);
+  const [lu, setLu] = useState('uakbank.in');
+  const [qr, setQr] = useState('');
+  const [hs, setHs] = useState([{ id: 'SCN-101', u: 'uakbank.in', d: '13-12-2026', s: '92%' }]);
+  const [vl, setVl] = useState([
+    { id: 1, n: 'SQL Injection', sv: 'Critical', st: 'Open', d: '13-12-2026' },
+    { id: 2, n: 'Cross-Site Scripting', sv: 'High', st: 'Open', d: '12-12-2026' },
+    { id: 3, n: 'Weak Password Policy', sv: 'Medium', st: 'Resolved', d: '11-12-2026' },
+    { id: 4, n: 'Outdated SSL', sv: 'Low', st: 'Resolved', d: '10-12-2026' }
   ]);
 
-  const login = (e) => { e.preventDefault(); if (email && pass) setAuth(true); };
-
-  const startScan = (e) => {
-    e.preventDefault();
-    if (!url) return;
-    setScanning(true); setProg(0); setRes(null);
-    const timer = setInterval(() => {
-      setProg((p) => {
-        if (p >= 100) {
-          clearInterval(timer); setScanning(false);
-          setRes({
-            target: url, time: new Date().toLocaleTimeString(),
-            list: [
-              { id: 1, tool: 'OWASP ZAP', name: 'SQL Injection', sev: 'High', port: '443', fix: 'Use Parameterized Queries' },
-              { id: 2, tool: 'Nikto', name: 'Missing X-Frame-Options', sev: 'Medium', port: '80', fix: 'Set Header to DENY' },
-              { id: 3, tool: 'Nmap', name: 'Open SSH Port', sev: 'Low', port: '22', fix: 'Restrict via Firewall' }
-            ]
-          });
-          setLogs([{ id: 'SCN-' + Math.floor(Math.random() * 900 + 100), url, date: 'Today', h: 1, m: 1, l: 1 }, ...logs]);
-          return 100;
-        }
-        return p + 25;
-      });
-    }, 500);
+  const run = (t) => {
+    const target = t || 'example.com';
+    const ns = Math.floor(Math.random() * 14) + 85;
+    setSc(ns); setLu(target);
+    setHs([{ id: 'SCN-' + (101 + hs.length), u: target, d: 'Today', s: ns + '%' }, ...hs]);
+    setVl([{ id: vl.length + 1, n: 'Missing CSP Header', sv: 'Medium', st: 'Open', d: 'Today' }, ...vl]);
+    setTb('Dashboard');
   };
 
-  if (!auth) {
-    return (
-      <>
-        <style>{styles}</style>
-        <div className="login-wrap">
-          <form className="login-box" onSubmit={login}>
-            <h1>VULNIX</h1>
-            <p>Website Vulnerability Scanner</p>
-            <div className="field"><label>Email</label><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></div>
-            <div className="field"><label>Password</label><input type="password" value={pass} onChange={(e) => setPass(e.target.value)} required /></div>
-            <button className="btn" type="submit">Access Console</button>
-          </form>
-        </div>
-      </>
-    );
-  }
+  if (!ok) return (
+    <><style>{css}</style><div className="lw"><form className="lc" onSubmit={e => { e.preventDefault(); setOk(true); }}>
+      <h2 style={{ color: '#a78bfa', textAlign: 'center', marginBottom: '.4rem' }}>VulnGuard</h2>
+      <p style={{ color: '#94a3b8', textAlign: 'center', fontSize: '.8rem', marginBottom: '1rem' }}>Scan • Analyze • Secure</p>
+      <label style={{ fontSize: '.8rem' }}>Email</label><input className="inp" type="email" value={em} onChange={e => setEm(e.target.value)} required />
+      <label style={{ fontSize: '.8rem' }}>Password</label><input className="inp" type="password" value={pw} onChange={e => setPw(e.target.value)} required />
+      <button className="btn" style={{ width: '100%' }}>Access Security Portal</button>
+    </form></div></>
+  );
 
   return (
-    <>
-      <style>{styles}</style>
-      <div className="layout">
-        <div className="sidebar">
-          <h2>VULNIX</h2>
-          <button className={tab === 'scan' ? 'nav-btn active' : 'nav-btn'} onClick={() => setTab('scan')}>New Scan</button>
-          <button className={tab === 'logs' ? 'nav-btn active' : 'nav-btn'} onClick={() => setTab('logs')}>Scan History</button>
-          <button className="logout" onClick={() => setAuth(false)}>Logout</button>
-        </div>
-        <div className="main">
-          <div className="header">
-            <h3>{tab === 'scan' ? 'Vulnerability Assessment' : 'Audit Logs'}</h3>
-            <span style={{ color: '#10b981', fontSize: '0.85rem' }}>Engine Ready</span>
+    <><style>{css}</style><div className="sh">
+      <aside className="sd">
+        <h3 style={{ color: '#a78bfa', marginBottom: '1rem' }}>VulnGuard</h3>
+        {['Dashboard', 'QR Scanner', 'URL Scanner', 'Scan History', 'Vulnerabilities', 'Analytics', 'Reports'].map(m => (
+          <button key={m} className={tb === m ? 'nv on' : 'nv'} onClick={() => setTb(m)}>{m}</button>
+        ))}
+        <button className="nv" style={{ color: '#f87171', marginTop: 'auto' }} onClick={() => setOk(false)}>Logout</button>
+      </aside>
+      <main className="mn">
+        <div className="top"><h4>Welcome back, Analyst!</h4><span style={{ color: '#10b981', fontSize: '.8rem' }}>System Online</span></div>
+        {tb === 'Dashboard' && <>
+          <div className="bn"><div><h3>Vulnerability Management <span style={{ color: '#a78bfa' }}>Dashboard</span></h3><small style={{ color: '#cbd5e1' }}>Identify and manage vulnerabilities before they become threats.</small></div></div>
+          <div className="g4">
+            <div className="bx"><small style={{ color: '#94a3b8' }}>Total Vulnerabilities</small><h2>{124 + vl.length}</h2></div>
+            <div className="bx"><small style={{ color: '#94a3b8' }}>Critical</small><h2 style={{ color: '#f87171' }}>12</h2></div>
+            <div className="bx"><small style={{ color: '#94a3b8' }}>High Risk</small><h2 style={{ color: '#fb923c' }}>26</h2></div>
+            <div className="bx"><small style={{ color: '#94a3b8' }}>Resolved</small><h2 style={{ color: '#34d399' }}>75</h2></div>
           </div>
-          {tab === 'scan' ? (
-            <>
-              <form className="card" onSubmit={startScan}>
-                <input className="scan-input" type="url" placeholder="https://example.com" value={url} onChange={(e) => setUrl(e.target.value)} required />
-                <div className="tools">
-                  <label><input type="checkbox" checked={tools.zap} onChange={() => setTools({ ...tools, zap: !tools.zap })} /> OWASP ZAP</label>
-                  <label><input type="checkbox" checked={tools.nmap} onChange={() => setTools({ ...tools, nmap: !tools.nmap })} /> Nmap</label>
-                  <label><input type="checkbox" checked={tools.nikto} onChange={() => setTools({ ...tools, nikto: !tools.nikto })} /> Nikto</label>
-                </div>
-                <button className="btn" type="submit" disabled={scanning}>{scanning ? `Scanning... ${prog}%` : 'Start Security Scan'}</button>
-                {scanning && <div className="bar-bg"><div className="bar-fill" style={{ width: `${prog}%` }} /></div>}
-              </form>
-              {res && (
-                <div className="card">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <h4>Results: {res.target}</h4>
-                    <button className="btn-outline" onClick={() => alert('PDF API Triggered')}>Export PDF</button>
-                  </div>
-                  <table>
-                    <thead><tr><th>Severity</th><th>Issue</th><th>Tool</th><th>Port</th><th>Fix</th></tr></thead>
-                    <tbody>
-                      {res.list.map((i) => (
-                        <tr key={i.id}>
-                          <td><span className={`tag ${i.sev.toLowerCase()}`}>{i.sev}</span></td>
-                          <td>{i.name}</td><td>{i.tool}</td><td>{i.port}</td><td>{i.fix}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </>
-          ) : (
-            <div className="card">
-              <table>
-                <thead><tr><th>ID</th><th>Target</th><th>Date</th><th>H / M / L</th><th>Report</th></tr></thead>
-                <tbody>
-                  {logs.map((l) => (
-                    <tr key={l.id}>
-                      <td>{l.id}</td><td>{l.url}</td><td>{l.date}</td>
-                      <td><span className="tag high">{l.h}</span> <span className="tag medium">{l.m}</span> <span className="tag low">{l.l}</span></td>
-                      <td><button className="btn-outline" onClick={() => alert('Downloading ' + l.id)}>PDF</button></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          <div className="g2">
+            <div className="bx"><h4>Scan URL / QR Target</h4><form onSubmit={e => { e.preventDefault(); run(u); }}><input className="inp" placeholder="Enter target domain" value={u} onChange={e => setU(e.target.value)} required /><button className="btn" style={{ width: '100%' }}>Scan Now</button></form></div>
+            <div className="bx" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div><h4 style={{ color: '#34d399' }}>Scan Successful!</h4><p style={{ fontSize: '.8rem', marginTop: '.4rem' }}>Target: {lu}<br />Duration: 2.8 sec</p></div>
+              <div className="ring" style={{ background: `conic-gradient(#10b981 ${sc}%, #262c52 0)` }}><div className="rin"><b>{sc}%</b><span style={{ fontSize: '.6rem' }}>Score</span></div></div>
             </div>
-          )}
-        </div>
-      </div>
-    </>
+          </div>
+          <div className="g2">
+            <div className="bx"><h4>Vulnerability Trends</h4><svg viewBox="0 0 300 90" style={{ width: '100%', height: '110px', marginTop: '.5rem' }}><polyline fill="none" stroke="#6366f1" strokeWidth="3" points="10,70 80,50 150,35 220,25 290,15" /><polyline fill="none" stroke="#f97316" strokeWidth="3" points="10,78 80,68 150,58 220,45 290,38" /></svg></div>
+            <div className="bx"><h4>Recent Vulnerabilities</h4><table><thead><tr><th>Issue</th><th>Severity</th><th>Status</th></tr></thead><tbody>{vl.slice(0, 4).map(v => <tr key={v.id}><td>{v.n}</td><td><span className={`tg ${v.sv}`}>{v.sv}</span></td><td><span className={`tg ${v.st}`}>{v.st}</span></td></tr>)}</tbody></table></div>
+          </div>
+        </>}
+        {tb === 'QR Scanner' && <div className="bx"><h3>QR Code Scanner</h3><input className="inp" type="file" accept="image/*" onChange={e => setQr(e.target.files?.[0]?.name || 'qr.png')} />{qr && <p style={{ color: '#34d399', marginBottom: '.8rem' }}>Loaded: {qr}</p>}<button className="btn" onClick={() => run('qr-scanned-site.in')}>Extract & Scan QR</button></div>}
+        {tb === 'URL Scanner' && <div className="bx"><h3>Deep URL Scanner</h3><form onSubmit={e => { e.preventDefault(); run(u); }}><input className="inp" placeholder="Enter target domain" value={u} onChange={e => setU(e.target.value)} required /><button className="btn">Launch Full Scan</button></form></div>}
+        {tb === 'Scan History' && <div className="bx"><h3>Scan History</h3><table><thead><tr><th>ID</th><th>Target</th><th>Date</th><th>Score</th></tr></thead><tbody>{hs.map(h => <tr key={h.id}><td>{h.id}</td><td>{h.u}</td><td>{h.d}</td><td>{h.s}</td></tr>)}</tbody></table></div>}
+        {tb === 'Vulnerabilities' && <div className="bx"><h3>All Vulnerabilities</h3><table><thead><tr><th>#</th><th>Name</th><th>Severity</th><th>Status</th><th>Date</th></tr></thead><tbody>{vl.map(v => <tr key={v.id}><td>{v.id}</td><td>{v.n}</td><td><span className={`tg ${v.sv}`}>{v.sv}</span></td><td><span className={`tg ${v.st}`}>{v.st}</span></td><td>{v.d}</td></tr>)}</tbody></table></div>}
+        {tb === 'Analytics' && <div className="bx" style={{ textAlign: 'center' }}><h3>Security Analytics</h3><div className="dnt"><div className="din">128 Issues</div></div><p style={{ fontSize: '.85rem', color: '#94a3b8' }}>Critical 15% • High 25% • Medium 30% • Low 30%</p></div>}
+        {tb === 'Reports' && <div className="bx"><h3>Reports</h3><button className="btn" onClick={() => alert('PDF Downloaded')}>Generate PDF</button></div>}
+      </main>
+    </div></>
   );
 }
